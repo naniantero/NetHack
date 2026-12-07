@@ -1981,7 +1981,12 @@ rcfile(void)
         /* NETHACKOPTIONS is present and not a file name */
         go.opt_phase = environ_opt;
         config_error_init(FALSE, envname, FALSE);
-        (void) parseoptions(xtraopts, TRUE, FALSE);
+        /* parseoptions() splits the list in place; parse a copy so the
+           environment keeps its commas for later calls and later games */
+        char *optcopy = dupstr(xtraopts);
+
+        (void) parseoptions(optcopy, TRUE, FALSE);
+        free((genericptr_t) optcopy);
         config_error_done();
     }
 

@@ -32,6 +32,7 @@ early_init(int argc, char *argv[])
     crashreport_init(argc, argv);
 #endif
     decl_globals_init();
+    allopt_array_reset();
     objects_globals_init();
     monst_globals_init();
     sys_early_init();

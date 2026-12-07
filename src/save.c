@@ -1217,7 +1217,9 @@ freedynamicdata(void)
 #endif /* FREE_ALL_MEMORY */
     free_nhuuid();
 
-    if (VIA_WINDOWPORT())
+    /* after a hangup the hup window procs (wincap2 == 0) hide
+       VIA_WINDOWPORT(), but the status buffers are still allocated */
+    if (VIA_WINDOWPORT() || gb.blstats[0][BL_TITLE].val)
         status_finish();
 
     if (options_set_window_colors_flag)

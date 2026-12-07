@@ -1099,7 +1099,7 @@ const struct const_globals cg = {
         if ((xx).havestate != TRUE) {                                      \
             raw_printf(                                                    \
                  "decl_globals_init: %s.havestate not True.", #xx);        \
-            exit(1);                                                       \
+            nethack_exit(EXIT_FAILURE);                                    \
         }                                                                  \
     } while(0);
 

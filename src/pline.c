@@ -581,7 +581,10 @@ vraw_printf(const char *line, va_list the_args)
         /* unlike pline, we don't futz around to keep last few chars */
         pbuf[BUFSZ - 1] = '\0'; /* terminate strncpy or truncate vsprintf */
     }
-    raw_print(line);
+    if (windowprocs.win_raw_print)
+        raw_print(line);
+    else /* before choose_windows(), e.g. from early_init() */
+        (void) fprintf(stderr, "%s\n", line);
     execplinehandler(line);
     if (!program_state.beyond_savefile_load)
         ge.early_raw_messages++;

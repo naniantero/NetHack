@@ -11,6 +11,7 @@
 #include <sys/stat.h>
 #include <signal.h>
 #include <pwd.h>
+#include <setjmp.h>
 #include <func_tab.h>
 #ifndef O_RDONLY
 #include <fcntl.h>
@@ -61,9 +62,41 @@ main(int argc, char *argv[])
 
 #else /* !__EMSCRIPTEN__ */
 int nhmain(int argc, char *argv[]);
+static int nhmain_core(int argc, char *argv[]);
+
+/*
+ * The Core runs inside the host process (ADR 0002), so it must not exit().
+ * nethack_exit() jumps back here and nhmain() returns the exit status;
+ * the host may then call nhmain() again for a new game.
+ */
+static jmp_buf nh_exit_jmp;
+static volatile boolean nh_exit_armed = FALSE;
+static volatile int nh_exit_status;
+
+ATTRNORETURN void
+nethack_exit(int status)
+{
+    if (!nh_exit_armed)
+        exit(status);
+    nh_exit_status = status;
+    longjmp(nh_exit_jmp, 1);
+}
 
 int
 nhmain(int argc, char *argv[])
+{
+    if (setjmp(nh_exit_jmp)) {
+        nh_exit_armed = FALSE;
+        return nh_exit_status;
+    }
+    nh_exit_armed = TRUE;
+    (void) nhmain_core(argc, argv);
+    nh_exit_armed = FALSE;
+    return EXIT_SUCCESS;
+}
+
+static int
+nhmain_core(int argc, char *argv[])
 
 #endif /* __EMSCRIPTEN__ */
 {
@@ -101,11 +134,11 @@ nhmain(int argc, char *argv[])
 
     if (argc > 1) {
         if (argcheck(argc, argv, ARG_VERSION) == 2)
-            exit(EXIT_SUCCESS);
+            nethack_exit(EXIT_SUCCESS);
 
 #ifdef CRASHREPORT
         if (argcheck(argc, argv, ARG_BIDSHOW))
-            exit(EXIT_SUCCESS);
+            nethack_exit(EXIT_SUCCESS);
 #endif
 
         if (argcheck(argc, argv, ARG_SHOWPATHS) == 2) {
@@ -157,7 +190,7 @@ nhmain(int argc, char *argv[])
             prscore(argc, argv);
             /* FIXME: shouldn't this be using nh_terminate() to free
                up any memory allocated by initoptions() */
-            exit(EXIT_SUCCESS);
+            nethack_exit(EXIT_SUCCESS);
         }
     } /* argc > 1 */
 
@@ -332,7 +365,7 @@ nhmain(int argc, char *argv[])
     /* moveloop() never returns but isn't flagged NORETURN */
     moveloop(resuming);
 
-    exit(EXIT_SUCCESS);
+    nethack_exit(EXIT_SUCCESS);
     /*NOTREACHED*/
     return 0;
 }

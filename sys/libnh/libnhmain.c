@@ -62,6 +62,7 @@ main(int argc, char *argv[])
 
 #else /* !__EMSCRIPTEN__ */
 int nhmain(int argc, char *argv[]);
+void nh_request_save(void);
 static int nhmain_core(int argc, char *argv[]);
 
 /*
@@ -93,6 +94,15 @@ nhmain(int argc, char *argv[])
     (void) nhmain_core(argc, argv);
     nh_exit_armed = FALSE;
     return EXIT_SUCCESS;
+}
+
+/* Background save. Call on the Core thread only, e.g. from the input
+   callback, then answer the pending input with ESC: the Core saves between
+   turns (SAFERHANGUP) and nhmain() returns. */
+void
+nh_request_save(void)
+{
+    hangup(1);
 }
 
 static int

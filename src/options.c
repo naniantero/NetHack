@@ -7439,11 +7439,20 @@ initoptions_finish(void)
 }
 #endif
 
+/* file scope so early_init() can reset it for a new game in the same
+   process (LIBNH) */
+static boolean options_array_inited_already = FALSE;
+
+void
+allopt_array_reset(void)
+{
+    options_array_inited_already = FALSE;
+}
+
 void
 allopt_array_init(void)
 {
     int i;
-    static boolean options_array_inited_already = FALSE;
 
     if (!options_array_inited_already) {
         memcpy(allopt, allopt_init, sizeof(allopt));

@@ -1758,8 +1758,10 @@ status_finish(void)
 staticfn void
 init_blstats(void)
 {
-    static boolean initalready = FALSE;
     int i, j;
+    /* derived from gb, not a static flag: decl_globals_init() resets gb
+       for each new game in the same process (LIBNH) */
+    boolean initalready = (gb.blstats[0][BL_TITLE].val != NULL);
 
     if (initalready) {
         impossible("init_blstats called more than once.");
@@ -1784,7 +1786,6 @@ init_blstats(void)
 #endif
         }
     }
-    initalready = TRUE;
 }
 
 /*

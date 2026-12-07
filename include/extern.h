@@ -2403,6 +2403,7 @@ extern char *dowhatdoes_core(char, char *) NONNULLARG2; /*might return NULL*/
 extern int dohelp(void);
 extern int dohistory(void);
 void allopt_array_init(void);
+void allopt_array_reset(void);
 
 /* ### xxmain.c ### */
 

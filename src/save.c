@@ -943,6 +943,9 @@ savemonchn(NHFILE *nhfp, struct monst *mtmp)
             savemon(nhfp, mtmp);
             if (mtmp->minvent)
                 saveobjchn(nhfp, &mtmp->minvent);
+        } else if (release_data(nhfp) && mtmp->minvent) {
+            /* free-only pass (freedynamicdata): free the inventory too */
+            saveobjchn(nhfp, &mtmp->minvent);
         }
         if (release_data(nhfp)) {
             if (mtmp == svc.context.polearm.hitmon) {

@@ -2434,4 +2434,19 @@ num_spells(void)
     return i;
 }
 
+#ifdef LIBNH
+/* For the host's HUD: the spell menu's Fail and Retention columns. */
+int
+nh_spell_fail(int idx)
+{
+    return 100 - percent_success(idx);
+}
+
+char *
+nh_spell_retention(int idx, char *outbuf)
+{
+    return spellretention(idx, outbuf);
+}
+#endif /* LIBNH */
+
 /*spell.c*/

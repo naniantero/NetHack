@@ -4103,6 +4103,9 @@ enum { NHEV_HIT = 1, NHEV_MISS, NHEV_KILL,
 struct nh_combat_event { int kind, x, y, fx, fy, mon; };
 extern void nh_event(int kind, int x, int y, int fx, int fy, int mon);
 extern int nh_events_drain(struct nh_combat_event *out, int max);
+/* ### spell.c: the spell menu's columns for the host's HUD ### */
+extern int nh_spell_fail(int idx);
+extern char *nh_spell_retention(int idx, char *outbuf);
 #endif /* LIBNH */
 
 #endif /* !MAKEDEFS_C && !MDLIB_C */

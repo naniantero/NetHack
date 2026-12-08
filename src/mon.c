@@ -3145,6 +3145,10 @@ mondead(struct monst *mtmp)
      * for rings of conflict and such.
      */
     mndx = monsndx(mtmp->data);
+#ifdef LIBNH
+    if (canspotmon(mtmp))
+        nh_event(NHEV_KILL, mtmp->mx, mtmp->my, mtmp->mx, mtmp->my, mndx);
+#endif
     if (svm.mvitals[mndx].died < 255)
         svm.mvitals[mndx].died++;
 

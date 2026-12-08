@@ -825,6 +825,10 @@ hmon(struct monst *mon,
 
     anger_guards = (mon->mpeaceful
                     && (mon->ispriest || mon->isshk || is_watch(mon->data)));
+#ifdef LIBNH
+    if (canspotmon(mon))
+        nh_event(NHEV_HIT, mon->mx, mon->my, u.ux, u.uy, monsndx(mon->data));
+#endif
     result = hmon_hitmon(mon, obj, thrown, dieroll);
     if (mon->ispriest && !rn2(2))
         ghod_hitsu(mon);
@@ -5217,6 +5221,10 @@ missum(
     struct attack *mattk,
     boolean wouldhavehit)
 {
+#ifdef LIBNH
+    if (canspotmon(mdef))
+        nh_event(NHEV_MISS, mdef->mx, mdef->my, u.ux, u.uy, monsndx(mdef->data));
+#endif
     if (wouldhavehit) /* monk is missing due to penalty for wearing suit */
         Your("armor is rather cumbersome...");
 

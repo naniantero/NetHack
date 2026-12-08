@@ -4096,6 +4096,15 @@ extern void port_insert_pastebuf(char *);
 extern void get_nhuuid(void);
 extern void free_nhuuid(void);
 
+#ifdef LIBNH
+/* ### libnhmain.c: combat events for the host's view ### */
+enum { NHEV_HIT = 1, NHEV_MISS, NHEV_KILL,
+       NHEV_HERO_HIT, NHEV_HERO_MISS, NHEV_HERO_DIE };
+struct nh_combat_event { int kind, x, y, fx, fy, mon; };
+extern void nh_event(int kind, int x, int y, int fx, int fy, int mon);
+extern int nh_events_drain(struct nh_combat_event *out, int max);
+#endif /* LIBNH */
+
 #endif /* !MAKEDEFS_C && !MDLIB_C */
 
 #endif /* EXTERN_H */

@@ -91,6 +91,7 @@ nhmain(int argc, char *argv[])
         return nh_exit_status;
     }
     nh_exit_armed = TRUE;
+    (void) nh_events_drain((struct nh_combat_event *) 0, 0); /* last game's */
     (void) nhmain_core(argc, argv);
     nh_exit_armed = FALSE;
     return EXIT_SUCCESS;
@@ -103,6 +104,35 @@ void
 nh_request_save(void)
 {
     hangup(1);
+}
+
+/* Combat events the host's view plays (hits, misses, kills, the Hero's
+   death). The Core appends as it fights; the host drains them on the Core
+   thread when it builds a Snapshot. A full buffer drops new events. */
+#define NH_EVENT_MAX 64
+static struct nh_combat_event nh_events[NH_EVENT_MAX];
+static int nh_nevents;
+
+void
+nh_event(int kind, int x, int y, int fx, int fy, int mon)
+{
+    struct nh_combat_event *e;
+
+    if (nh_nevents >= NH_EVENT_MAX)
+        return;
+    e = &nh_events[nh_nevents++];
+    e->kind = kind, e->x = x, e->y = y, e->fx = fx, e->fy = fy, e->mon = mon;
+}
+
+int
+nh_events_drain(struct nh_combat_event *out, int max)
+{
+    int n = nh_nevents < max ? nh_nevents : max;
+
+    if (n > 0)
+        memcpy(out, nh_events, (size_t) n * sizeof *out);
+    nh_nevents = 0;
+    return n;
 }
 
 static int

@@ -1141,6 +1141,10 @@ really_done(int how)
     long umoney;
     long tmp;
 
+#ifdef LIBNH
+    if (how < PANICKED)
+        nh_event(NHEV_HERO_DIE, u.ux, u.uy, u.ux, u.uy, -1);
+#endif
     /*
      *  The game is now over...
      */

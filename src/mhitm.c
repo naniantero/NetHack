@@ -79,6 +79,11 @@ missmm(
     struct attack *mattk) /* attack and damage types */
 {
     pre_mm_attack(magr, mdef);
+#ifdef LIBNH
+    if (canspotmon(mdef))
+        nh_event(NHEV_MISS, mdef->mx, mdef->my, magr->mx, magr->my,
+                 monsndx(mdef->data));
+#endif
 
     if (gv.vis) {
         pline("%s %s %s.", Monnam(magr),
@@ -659,6 +664,11 @@ hitmm(
     compat = !magr->mcan ? could_seduce(magr, mdef, mattk) : 0;
     if (!compat && shade_miss(magr, mdef, mwep, FALSE, gv.vis))
         return M_ATTK_MISS; /* bypass mdamagem() */
+#ifdef LIBNH
+    if (canspotmon(mdef))
+        nh_event(NHEV_HIT, mdef->mx, mdef->my, magr->mx, magr->my,
+                 monsndx(mdef->data));
+#endif
 
     if (gv.vis) {
         char buf[BUFSZ], magr_name[BUFSZ];

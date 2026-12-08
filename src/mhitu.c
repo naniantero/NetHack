@@ -84,6 +84,10 @@ hitmsg(struct monst *mtmp, struct attack *mattk)
 staticfn void
 missmu(struct monst *mtmp, boolean nearmiss, struct attack *mattk)
 {
+#ifdef LIBNH
+    nh_event(NHEV_HERO_MISS, u.ux, u.uy, mtmp->mx, mtmp->my,
+             canspotmon(mtmp) ? monsndx(mtmp->data) : -1);
+#endif
     gh.hitmsg_mid = 0;
     gh.hitmsg_prev = NULL;
 
@@ -1151,6 +1155,10 @@ hitmu(struct monst *mtmp, struct attack *mattk)
     mhm.permdmg = 0;
     mhm.specialdmg = 0;
     mhm.done = FALSE;
+#ifdef LIBNH
+    nh_event(NHEV_HERO_HIT, u.ux, u.uy, mtmp->mx, mtmp->my,
+             canspotmon(mtmp) ? monsndx(mtmp->data) : -1);
+#endif
 
     if (!canspotmon(mtmp))
         map_invisible(mtmp->mx, mtmp->my);

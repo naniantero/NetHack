@@ -28,10 +28,21 @@
 
 staticfn struct tm *getlt(void);
 
+#ifdef LIBNH
+/* libnh: nonzero pins the clock (phase of the moon, night, Friday 13th, the
+   birth date) so a seeded run repeats; set by the bridge (nhb_set_seed). */
+time_t libnh_fixed_now = 0;
+#endif
+
 time_t
 getnow(void)
 {
     time_t datetime = 0;
+
+#ifdef LIBNH
+    if (libnh_fixed_now)
+        return libnh_fixed_now;
+#endif
 
     (void) time((TIME_type) &datetime);
     return datetime;

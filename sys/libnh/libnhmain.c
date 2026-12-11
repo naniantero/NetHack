@@ -810,12 +810,19 @@ get_login_name(void)
     return buf;
 }
 
+/* libnh: nonzero pins the RNG seed (and leaves has_strong_rngseed FALSE) so
+   a run repeats; set by the bridge (nhb_set_seed) before nhmain(). */
+unsigned long libnh_fixed_seed = 0UL;
+
 unsigned long
 sys_random_seed(void)
 {
     unsigned long seed = 0L;
     unsigned long pid = (unsigned long) getpid();
     boolean no_seed = TRUE;
+
+    if (libnh_fixed_seed)
+        return libnh_fixed_seed;
 #ifdef DEV_RANDOM
     FILE *fptr;
 

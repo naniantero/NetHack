@@ -810,8 +810,8 @@ get_login_name(void)
     return buf;
 }
 
-/* libnh: nonzero pins the RNG seed (and leaves has_strong_rngseed FALSE) so
-   a run repeats; set by the bridge (nhb_set_seed) before nhmain(). */
+/* libnh: nonzero pins the RNG seed (has_strong_rngseed is set FALSE with it)
+   so a run repeats; set by the bridge (nhb_set_seed) before nhmain(). */
 unsigned long libnh_fixed_seed = 0UL;
 
 unsigned long
@@ -821,8 +821,12 @@ sys_random_seed(void)
     unsigned long pid = (unsigned long) getpid();
     boolean no_seed = TRUE;
 
-    if (libnh_fixed_seed)
+    if (libnh_fixed_seed) {
+        /* a seeded game after an unseeded one in this process must not
+           reshuffle */
+        has_strong_rngseed = FALSE;
         return libnh_fixed_seed;
+    }
 #ifdef DEV_RANDOM
     FILE *fptr;
 
